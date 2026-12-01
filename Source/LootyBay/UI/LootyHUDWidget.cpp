@@ -94,7 +94,7 @@ void ULootyHUDWidget::BuildInterface()
     if (UOverlaySlot* TouchSlot = Cast<UOverlaySlot>(RootOverlay->AddChild(TouchPanel)))
     {
         TouchSlot->SetHorizontalAlignment(HAlign_Right);
-        TouchSlot->SetVerticalAlignment(VAlign_Bottom);
+        TouchSlot->SetVerticalAlignment(VAlign_Top);
         TouchSlot->SetPadding(FMargin(18.0f));
     }
 
