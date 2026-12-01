@@ -78,6 +78,14 @@ void ULootyHUDWidget::BuildInterface()
         TopSlot->SetPadding(FMargin(18.0f));
     }
 
+    UTextBlock* Crosshair = MakeLabel(WidgetTree, TEXT("+"), 26);
+    Crosshair->SetJustification(ETextJustify::Center);
+    if (UOverlaySlot* CrosshairSlot = Cast<UOverlaySlot>(RootOverlay->AddChild(Crosshair)))
+    {
+        CrosshairSlot->SetHorizontalAlignment(HAlign_Center);
+        CrosshairSlot->SetVerticalAlignment(VAlign_Center);
+    }
+
     // Touch actions are grouped in the top-right so they do not cover either virtual joystick.
     UBorder* TouchPanel = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass());
     TouchPanel->SetPadding(FMargin(10.0f));
