@@ -117,6 +117,14 @@ jobs:
 
           echo "Project: $PROJECT_DIR"
 
+      - name: Upload extracted project for development inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: Looty-Bay-Project-Source
+          path: extracted/
+          if-no-files-found: error
+          retention-days: 1
+
       - name: Enable Android texture compression
         run: |
           python3 - "$PROJECT_DIR/project.godot" <<'PY'
