@@ -35,6 +35,9 @@ public:
     UFUNCTION(BlueprintCallable, Category="Mobile Controls")
     void MobileCrouchReleased();
 
+    UFUNCTION(BlueprintCallable, Category="Settings")
+    void RefreshPlayerSettings();
+
 protected:
     virtual void BeginPlay() override;
 
