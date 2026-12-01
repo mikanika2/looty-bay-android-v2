@@ -15,27 +15,35 @@ jobs:
     name: Build Android APK
     runs-on: ubuntu-latest
 
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        run: |
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)
+          test -x "$SDKMANAGER"
+          echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
 
       - name: Install Android dependencies
         run: |
-          yes | sdkmanager --licenses
-          sdkmanager \
+          yes | "$SDKMANAGER" --licenses || true
+          "$SDKMANAGER" --install \
             "platform-tools" \
             "platforms;android-34" \
             "build-tools;34.0.0" \
-            "cmdline-tools;latest" \
             "cmake;3.10.2.4988404" \
             "ndk;23.2.8568313"
 
@@ -70,8 +78,18 @@ jobs:
       - name: Build Android APK
         run: |
           test -f "$PROJECT_DIR/export_presets.cfg" || exit 1
-          PRESET=$(grep -A 15 '^\[preset\.' "$PROJECT_DIR/export_presets.cfg" | grep -m 1 '^name=' | cut -d '"' -f 2)
-          test -n "$PRESET" || { echo "Export preset not found"; exit 1; }
+          PRESET=$(python3 - "$PROJECT_DIR/export_presets.cfg" <<'PY'
+          import configparser
+          import sys
+          cfg = configparser.ConfigParser()
+          cfg.read(sys.argv[1])
+          for section in cfg.sections():
+              if section.startswith("preset.") and cfg.get(section, "platform", fallback="").strip('"') == "Android":
+                  print(cfg.get(section, "name").strip('"'))
+                  break
+          PY
+          )
+          test -n "$PRESET" || { echo "Android export preset not found"; exit 1; }
           mkdir -p build
           godot --headless --path "$PROJECT_DIR" --export-release "$PRESET" build/Looty-Bay-Android.apk
 
