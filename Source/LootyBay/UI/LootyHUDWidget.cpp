@@ -1,34 +1,38 @@
 #include "LootyHUDWidget.h"
 #include "LootySettingsSave.h"
+#include "Game/LootyPlayerController.h"
 #include "Components/Overlay.h"
 #include "Components/OverlaySlot.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
-#include "Components/HorizontalBox.h"
-#include "Components/HorizontalBoxSlot.h"
 #include "Components/Button.h"
 #include "Components/CheckBox.h"
 #include "Components/Slider.h"
 #include "Components/TextBlock.h"
 #include "Components/Border.h"
-#include "Blueprint/WidgetTree.h"\n#include "Fonts/SlateFontInfo.h"
+#include "Blueprint/WidgetTree.h"
+#include "Fonts/SlateFontInfo.h"
 
 namespace
 {
-    UTextBlock* MakeLabel(UWidgetTree* Tree, const FString& Text, int32 Size = 20)
+    UTextBlock* MakeLabel(UWidgetTree* Tree, const FString& Text, int32 Size = 18)
     {
         UTextBlock* Label = Tree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass());
         Label->SetText(FText::FromString(Text));
         Label->SetFont(FSlateFontInfo(FName("Roboto"), Size));
+        Label->SetColorAndOpacity(FSlateColor(FLinearColor(0.92f, 0.94f, 0.98f, 1.0f)));
         return Label;
     }
 
     UButton* MakeButton(UWidgetTree* Tree, UVerticalBox* Parent, const FString& Text)
     {
         UButton* Button = Tree->ConstructWidget<UButton>(UButton::StaticClass());
-        UTextBlock* Label = MakeLabel(Tree, Text, 18);
+        UTextBlock* Label = MakeLabel(Tree, Text, 17);
         Button->AddChild(Label);
-        Parent->AddChild(Button);
+        if (UVerticalBoxSlot* Slot = Cast<UVerticalBoxSlot>(Parent->AddChild(Button)))
+        {
+            Slot->SetPadding(FMargin(0.0f, 5.0f));
+        }
         return Button;
     }
 }
@@ -47,53 +51,76 @@ void ULootyHUDWidget::NativeConstruct()
 void ULootyHUDWidget::BuildInterface()
 {
     if (!WidgetTree) return;
+
     RootOverlay = WidgetTree->ConstructWidget<UOverlay>(UOverlay::StaticClass());
     WidgetTree->RootWidget = RootOverlay;
 
-    UVerticalBox* TopHUD = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
-    RootOverlay->AddChild(TopHUD);
-    UTextBlock* Logo = MakeLabel(WidgetTree, TEXT("LOOTY BAY  |  STREET OPERATIONS"), 22);
-    TopHUD->AddChild(Logo);
-    StatusText = MakeLabel(WidgetTree, TEXT("ЗДОРОВЬЕ 100     БРОНЯ 0     РОЗЫСК ☆☆☆☆☆"), 16);
-    TopHUD->AddChild(StatusText);
-
-    UButton* SettingsButton = MakeButton(WidgetTree, TopHUD, TEXT("НАСТРОЙКИ"));
+    // Compact status panel in the top-left corner.
+    UBorder* TopPanel = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass());
+    TopPanel->SetPadding(FMargin(16.0f, 10.0f));
+    TopPanel->SetBrushColor(FLinearColor(0.025f, 0.035f, 0.05f, 0.88f));
+    UVerticalBox* TopContent = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
+    TopPanel->SetContent(TopContent);
+    TopContent->AddChild(MakeLabel(WidgetTree, TEXT("LOOTY BAY  |  STREET OPERATIONS"), 20));
+    StatusText = MakeLabel(WidgetTree, TEXT("ЗДОРОВЬЕ  100     БРОНЯ  0     РОЗЫСК  ☆☆☆☆☆"), 15);
+    TopContent->AddChild(StatusText);
+    UButton* SettingsButton = MakeButton(WidgetTree, TopContent, TEXT("НАСТРОЙКИ"));
     SettingsButton->OnClicked.AddDynamic(this, &ULootyHUDWidget::ToggleSettings);
 
-    SettingsPanel = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
-    RootOverlay->AddChild(SettingsPanel);
-    SettingsPanel->SetVisibility(ESlateVisibility::Collapsed);
+    if (UOverlaySlot* TopSlot = Cast<UOverlaySlot>(RootOverlay->AddChild(TopPanel)))
+    {
+        TopSlot->SetHorizontalAlignment(HAlign_Left);
+        TopSlot->SetVerticalAlignment(VAlign_Top);
+        TopSlot->SetPadding(FMargin(18.0f));
+    }
 
-    SettingsPanel->AddChild(MakeLabel(WidgetTree, TEXT("НАСТРОЙКИ"), 28));
-    SettingsPanel->AddChild(MakeLabel(WidgetTree, TEXT("Чувствительность камеры"), 18));
+    // Centered settings card; it no longer stretches over the entire screen.
+    SettingsPanel = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass());
+    SettingsPanel->SetPadding(FMargin(22.0f));
+    SettingsPanel->SetBrushColor(FLinearColor(0.035f, 0.045f, 0.065f, 0.97f));
+    UVerticalBox* SettingsContent = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
+    SettingsPanel->SetContent(SettingsContent);
+
+    SettingsContent->AddChild(MakeLabel(WidgetTree, TEXT("НАСТРОЙКИ"), 27));
+    SettingsContent->AddChild(MakeLabel(WidgetTree, TEXT("Чувствительность камеры"), 17));
+
     SensitivitySlider = WidgetTree->ConstructWidget<USlider>(USlider::StaticClass());
     SensitivitySlider->SetMinValue(0.25f);
     SensitivitySlider->SetMaxValue(2.5f);
     SensitivitySlider->SetValue(Settings ? Settings->LookSensitivity : 1.0f);
-    SettingsPanel->AddChild(SensitivitySlider);
+    SettingsContent->AddChild(SensitivitySlider);
     SensitivitySlider->OnValueChanged.AddDynamic(this, &ULootyHUDWidget::OnSensitivityChanged);
 
     InvertLookCheck = WidgetTree->ConstructWidget<UCheckBox>(UCheckBox::StaticClass());
     InvertLookCheck->SetIsChecked(Settings && Settings->bInvertLook);
-    SettingsPanel->AddChild(InvertLookCheck);
-    SettingsPanel->AddChild(MakeLabel(WidgetTree, TEXT("Инверсия камеры"), 16));
+    SettingsContent->AddChild(InvertLookCheck);
+    SettingsContent->AddChild(MakeLabel(WidgetTree, TEXT("Инверсия камеры"), 16));
     InvertLookCheck->OnCheckStateChanged.AddDynamic(this, &ULootyHUDWidget::OnInvertLookChanged);
 
     DamageNumbersCheck = WidgetTree->ConstructWidget<UCheckBox>(UCheckBox::StaticClass());
     DamageNumbersCheck->SetIsChecked(!Settings || Settings->bShowDamageNumbers);
-    SettingsPanel->AddChild(DamageNumbersCheck);
-    SettingsPanel->AddChild(MakeLabel(WidgetTree, TEXT("Показывать урон"), 16));
+    SettingsContent->AddChild(DamageNumbersCheck);
+    SettingsContent->AddChild(MakeLabel(WidgetTree, TEXT("Показывать урон"), 16));
     DamageNumbersCheck->OnCheckStateChanged.AddDynamic(this, &ULootyHUDWidget::OnDamageNumbersChanged);
 
-    SettingsPanel->AddChild(MakeLabel(WidgetTree, TEXT("КАЧЕСТВО ГРАФИКИ"), 18));
-    UButton* Low = MakeButton(WidgetTree, SettingsPanel, TEXT("НИЗКОЕ"));
-    UButton* Medium = MakeButton(WidgetTree, SettingsPanel, TEXT("СРЕДНЕЕ"));
-    UButton* High = MakeButton(WidgetTree, SettingsPanel, TEXT("ВЫСОКОЕ"));
+    SettingsContent->AddChild(MakeLabel(WidgetTree, TEXT("КАЧЕСТВО ГРАФИКИ"), 17));
+    UButton* Low = MakeButton(WidgetTree, SettingsContent, TEXT("НИЗКОЕ"));
+    UButton* Medium = MakeButton(WidgetTree, SettingsContent, TEXT("СРЕДНЕЕ"));
+    UButton* High = MakeButton(WidgetTree, SettingsContent, TEXT("ВЫСОКОЕ"));
     Low->OnClicked.AddDynamic(this, &ULootyHUDWidget::SetLowQuality);
     Medium->OnClicked.AddDynamic(this, &ULootyHUDWidget::SetMediumQuality);
     High->OnClicked.AddDynamic(this, &ULootyHUDWidget::SetHighQuality);
-    UButton* Close = MakeButton(WidgetTree, SettingsPanel, TEXT("ЗАКРЫТЬ"));
+
+    UButton* Close = MakeButton(WidgetTree, SettingsContent, TEXT("ПРОДОЛЖИТЬ"));
     Close->OnClicked.AddDynamic(this, &ULootyHUDWidget::ToggleSettings);
+
+    if (UOverlaySlot* SettingsSlot = Cast<UOverlaySlot>(RootOverlay->AddChild(SettingsPanel)))
+    {
+        SettingsSlot->SetHorizontalAlignment(HAlign_Center);
+        SettingsSlot->SetVerticalAlignment(VAlign_Center);
+        SettingsSlot->SetPadding(FMargin(20.0f));
+    }
+    SettingsPanel->SetVisibility(ESlateVisibility::Collapsed);
 }
 
 void ULootyHUDWidget::ToggleSettings()
@@ -101,21 +128,26 @@ void ULootyHUDWidget::ToggleSettings()
     if (!SettingsPanel) return;
     const bool bOpen = SettingsPanel->GetVisibility() != ESlateVisibility::Visible;
     SettingsPanel->SetVisibility(bOpen ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+
+    if (ALootyPlayerController* PC = Cast<ALootyPlayerController>(GetOwningPlayer()))
+    {
+        PC->SetMenuOpen(bOpen);
+    }
 }
 
 void ULootyHUDWidget::OnSensitivityChanged(float Value)
 {
-    if (Settings) { Settings->LookSensitivity = Value; Settings->Save(); }
+    if (Settings) { Settings->LookSensitivity = FMath::Clamp(Value, 0.25f, 2.5f); SaveAndApply(); }
 }
 
 void ULootyHUDWidget::OnInvertLookChanged(bool bChecked)
 {
-    if (Settings) { Settings->bInvertLook = bChecked; Settings->Save(); }
+    if (Settings) { Settings->bInvertLook = bChecked; SaveAndApply(); }
 }
 
 void ULootyHUDWidget::OnDamageNumbersChanged(bool bChecked)
 {
-    if (Settings) { Settings->bShowDamageNumbers = bChecked; Settings->Save(); }
+    if (Settings) { Settings->bShowDamageNumbers = bChecked; SaveAndApply(); }
 }
 
 void ULootyHUDWidget::SaveAndApply()
