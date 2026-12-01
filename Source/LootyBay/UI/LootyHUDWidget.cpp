@@ -78,7 +78,7 @@ void ULootyHUDWidget::BuildInterface()
         TopSlot->SetPadding(FMargin(18.0f));
     }
 
-    // Touch actions sit at the bottom-right, away from the movement joystick.
+    // Touch actions are grouped in the top-right so they do not cover either virtual joystick.
     UBorder* TouchPanel = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass());
     TouchPanel->SetPadding(FMargin(10.0f));
     TouchPanel->SetBrushColor(FLinearColor(0.025f, 0.035f, 0.05f, 0.72f));
