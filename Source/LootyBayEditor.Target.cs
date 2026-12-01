@@ -7,7 +7,7 @@ public class LootyBayEditorTarget : TargetRules
     {
         Type = TargetType.Editor;
         bOverrideBuildEnvironment = true;
-        DefaultBuildSettings = BuildSettingsVersion.V5;
+        DefaultBuildSettings = BuildSettingsVersion.V7;
         IncludeOrderVersion = EngineIncludeOrderVersion.Latest;
         ExtraModuleNames.Add("LootyBay");
     }
