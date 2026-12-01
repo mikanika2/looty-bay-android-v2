@@ -4,6 +4,8 @@
 #include "GameFramework/PlayerController.h"
 #include "LootyPlayerController.generated.h"
 
+class UUserWidget;
+
 UCLASS()
 class LOOTYBAY_API ALootyPlayerController : public APlayerController
 {
