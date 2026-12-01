@@ -36,6 +36,10 @@ public:
     void ReloadWeapon();
     void SwitchWeapon();
     void SetAiming(bool bNewAiming);
+    void StartCrouch();
+    void StopCrouch();
+    void StartAiming();
+    void StopAiming();
     FText GetWeaponStatus() const;
 protected:
     virtual void BeginPlay() override;
