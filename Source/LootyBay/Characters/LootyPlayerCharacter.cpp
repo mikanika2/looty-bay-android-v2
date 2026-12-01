@@ -4,7 +4,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
 #include "Components/InputComponent.h"
-#include "Math/RotationMatrix.h"
+#include "Math/RotationMatrix.h"\n#include "UI/LootySettingsSave.h"
 
 ALootyPlayerCharacter::ALootyPlayerCharacter()
 {
