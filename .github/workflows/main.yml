@@ -23,7 +23,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Java 17
+      - name: Setup Java
         uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -56,7 +56,7 @@ jobs:
 
           yes | "$SDKMANAGER" --licenses || true
 
-      - name: Configure Godot Android SDK paths
+      - name: Configure Godot Android paths
         run: |
           mkdir -p "$HOME/.config/godot"
 
@@ -71,19 +71,12 @@ jobs:
           test -f "$ANDROID_HOME/platform-tools/adb"
           test -f "$JAVA_HOME/bin/java"
 
-          echo "Android SDK: $ANDROID_HOME"
-          echo "Java SDK: $JAVA_HOME"
-
       - name: Download Godot 4.3
         run: |
           wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
-
           unzip -q Godot_v4.3-stable_linux.x86_64.zip
-
           chmod +x Godot_v4.3-stable_linux.x86_64
-
           sudo mv Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
-
           godot --version
 
       - name: Install Godot export templates
@@ -103,24 +96,26 @@ jobs:
         run: |
           ZIP="./Looty_Bay_0.6.0_graphics_assets.zip"
 
-          test -f "$ZIP"
+          if [ ! -f "$ZIP" ]; then
+            echo "ERROR: Game ZIP not found: $ZIP"
+            ls -la
+            exit 1
+          fi
 
           mkdir -p extracted
-
           unzip -q "$ZIP" -d extracted
 
           PROJECT=$(find extracted -name project.godot -print -quit)
 
           if [ -z "$PROJECT" ]; then
-            echo "ERROR: project.godot not found"
+            echo "ERROR: project.godot not found in ZIP"
             exit 1
           fi
 
           PROJECT_DIR="$(dirname "$PROJECT")"
-
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
-          echo "Game project: $PROJECT_DIR"
+          echo "Project: $PROJECT_DIR"
 
       - name: Import game resources
         run: |
@@ -150,20 +145,16 @@ jobs:
           name="Android"
           platform="Android"
           runnable=true
-          advanced_options=false
           dedicated_server=false
           custom_features=""
           export_filter="all_resources"
           include_filter=""
           exclude_filter=""
           export_path=""
-          patches=PackedStringArray()
           encryption_include_filters=""
           encryption_exclude_filters=""
-          seed=0
           encrypt_pck=false
           encrypt_directory=false
-          script_export_mode=2
 
           [preset.0.options]
 
@@ -175,8 +166,6 @@ jobs:
           gradle_build/android_source_template=""
           gradle_build/compress_native_libraries=false
           gradle_build/export_format=0
-          gradle_build/min_sdk="23"
-          gradle_build/target_sdk="34"
 
           architectures/armeabi-v7a=false
           architectures/arm64-v8a=true
@@ -199,7 +188,7 @@ jobs:
           keystore/release_password=""
           EOF
 
-      - name: Check Android export configuration
+      - name: Check export configuration
         run: |
           godot --headless \
             --editor \
@@ -219,7 +208,12 @@ jobs:
             "$GITHUB_WORKSPACE/build/Looty-Bay-Android.apk" \
             2>&1 | tee "$GITHUB_WORKSPACE/build/export.log"
 
-          test -s "$GITHUB_WORKSPACE/build/Looty-Bay-Android.apk"
+          if [ ! -s "$GITHUB_WORKSPACE/build/Looty-Bay-Android.apk" ]; then
+            echo "ERROR: APK was not created"
+            exit 1
+          fi
+
+          ls -lh "$GITHUB_WORKSPACE/build/Looty-Bay-Android.apk"
 
       - name: Upload APK and diagnostics
         if: always()
