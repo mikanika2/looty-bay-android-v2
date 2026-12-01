@@ -86,9 +86,9 @@ void ALootyBayGameMode::BeginPlay()
 
     // Shooting-range targets with health; hitscan weapons can destroy them.
     const FVector TargetLocations[] = {
-        FVector(900.0f, 900.0f, 65.0f),
-        FVector(1350.0f, 900.0f, 65.0f),
-        FVector(1800.0f, 900.0f, 65.0f)
+        FVector(900.0f, 900.0f, -20.0f),
+        FVector(1350.0f, 900.0f, -20.0f),
+        FVector(1800.0f, 900.0f, -20.0f)
     };
     for (const FVector& TargetLocation : TargetLocations)
     {
