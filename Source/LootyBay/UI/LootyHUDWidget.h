@@ -6,11 +6,10 @@
 
 class UButton;
 class UCheckBox;
-class UHorizontalBox;
 class UOverlay;
 class USlider;
 class UTextBlock;
-class UVerticalBox;
+class UBorder;
 class ULootySettingsSave;
 
 UCLASS()
@@ -29,7 +28,7 @@ private:
     TObjectPtr<UOverlay> RootOverlay;
 
     UPROPERTY()
-    TObjectPtr<UVerticalBox> SettingsPanel;
+    TObjectPtr<UBorder> SettingsPanel;
 
     UPROPERTY()
     TObjectPtr<UTextBlock> StatusText;
