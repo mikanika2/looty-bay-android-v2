@@ -177,6 +177,7 @@ void ULootyHUDWidget::OnDamageNumbersChanged(bool bChecked)
 void ULootyHUDWidget::SaveAndApply()
 {
     if (Settings) { Settings->Apply(); Settings->Save(); }
+    if (ALootyPlayerController* PC = Cast<ALootyPlayerController>(GetOwningPlayer())) PC->RefreshPlayerSettings();
 }
 
 void ULootyHUDWidget::SetLowQuality()
