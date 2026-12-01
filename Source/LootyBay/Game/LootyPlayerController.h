@@ -12,11 +12,11 @@ class LOOTYBAY_API ALootyPlayerController : public APlayerController
 public:
     ALootyPlayerController();
 
+    UFUNCTION(BlueprintCallable, Category="UI")
+    void SetMenuOpen(bool bOpen);
+
 protected:
     virtual void BeginPlay() override;
-
-    UPROPERTY(EditDefaultsOnly, Category="UI")
-    TSubclassOf<class UUserWidget> HUDWidgetClass;
 
 private:
     UPROPERTY()
