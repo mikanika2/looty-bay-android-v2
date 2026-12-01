@@ -1,8 +1,11 @@
 #include "LootyHUDWidget.h"
 #include "LootySettingsSave.h"
 #include "Game/LootyPlayerController.h"
+#include "Game/LootyPlayerController.h"
 #include "Components/Overlay.h"
 #include "Components/OverlaySlot.h"
+#include "Components/HorizontalBox.h"
+#include "Components/HorizontalBoxSlot.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
 #include "Components/Button.h"
@@ -74,7 +77,7 @@ void ULootyHUDWidget::BuildInterface()
         TopSlot->SetPadding(FMargin(18.0f));
     }
 
-    // Centered settings card; it no longer stretches over the entire screen.
+    // Touch actions sit at the bottom-right, away from the movement joystick.\n    UBorder* TouchPanel = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass());\n    TouchPanel->SetPadding(FMargin(10.0f));\n    TouchPanel->SetBrushColor(FLinearColor(0.025f, 0.035f, 0.05f, 0.72f));\n    UVerticalBox* TouchButtons = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());\n    TouchPanel->SetContent(TouchButtons);\n    UButton* JumpButton = MakeButton(WidgetTree, TouchButtons, TEXT("ПРЫЖОК"));\n    UButton* SprintButton = MakeButton(WidgetTree, TouchButtons, TEXT("БЕГ"));\n    UButton* CrouchButton = MakeButton(WidgetTree, TouchButtons, TEXT("ПРИСЕСТЬ"));\n    JumpButton->OnPressed.AddDynamic(this, &ULootyHUDWidget::JumpPressed);\n    JumpButton->OnReleased.AddDynamic(this, &ULootyHUDWidget::JumpReleased);\n    SprintButton->OnPressed.AddDynamic(this, &ULootyHUDWidget::SprintPressed);\n    SprintButton->OnReleased.AddDynamic(this, &ULootyHUDWidget::SprintReleased);\n    CrouchButton->OnPressed.AddDynamic(this, &ULootyHUDWidget::CrouchPressed);\n    CrouchButton->OnReleased.AddDynamic(this, &ULootyHUDWidget::CrouchReleased);\n    if (UOverlaySlot* TouchSlot = Cast<UOverlaySlot>(RootOverlay->AddChild(TouchPanel)))\n    {\n        TouchSlot->SetHorizontalAlignment(HAlign_Right);\n        TouchSlot->SetVerticalAlignment(VAlign_Bottom);\n        TouchSlot->SetPadding(FMargin(18.0f));\n    }\n\n    // Centered settings card; it no longer stretches over the entire screen.
     SettingsPanel = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass());
     SettingsPanel->SetPadding(FMargin(22.0f));
     SettingsPanel->SetBrushColor(FLinearColor(0.035f, 0.045f, 0.065f, 0.97f));
@@ -168,4 +171,34 @@ void ULootyHUDWidget::SetMediumQuality()
 void ULootyHUDWidget::SetHighQuality()
 {
     if (Settings) { Settings->GraphicsQuality = 3; SaveAndApply(); }
+}
+
+void ULootyHUDWidget::JumpPressed()
+{
+    if (ALootyPlayerController* PC = Cast<ALootyPlayerController>(GetOwningPlayer())) PC->MobileJumpPressed();
+}
+
+void ULootyHUDWidget::JumpReleased()
+{
+    if (ALootyPlayerController* PC = Cast<ALootyPlayerController>(GetOwningPlayer())) PC->MobileJumpReleased();
+}
+
+void ULootyHUDWidget::SprintPressed()
+{
+    if (ALootyPlayerController* PC = Cast<ALootyPlayerController>(GetOwningPlayer())) PC->MobileSprintPressed();
+}
+
+void ULootyHUDWidget::SprintReleased()
+{
+    if (ALootyPlayerController* PC = Cast<ALootyPlayerController>(GetOwningPlayer())) PC->MobileSprintReleased();
+}
+
+void ULootyHUDWidget::CrouchPressed()
+{
+    if (ALootyPlayerController* PC = Cast<ALootyPlayerController>(GetOwningPlayer())) PC->MobileCrouchPressed();
+}
+
+void ULootyHUDWidget::CrouchReleased()
+{
+    if (ALootyPlayerController* PC = Cast<ALootyPlayerController>(GetOwningPlayer())) PC->MobileCrouchReleased();
 }
