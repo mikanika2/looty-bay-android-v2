@@ -35,11 +35,8 @@ void ALootyPlayerCharacter::BeginPlay()
     Super::BeginPlay();
     GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
 
-    PlayerSettings = ULootySettingsSave::LoadOrCreate();
-    if (PlayerSettings)
-    {
-        PlayerSettings->Apply();
-    }
+    ReloadSettings();
+    if (PlayerSettings) PlayerSettings->Apply();
 }
 
 void ALootyPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -94,4 +91,9 @@ void ALootyPlayerCharacter::StartSprint()
 void ALootyPlayerCharacter::StopSprint()
 {
     GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
+}
+
+void ALootyPlayerCharacter::ReloadSettings()
+{
+    PlayerSettings = ULootySettingsSave::LoadOrCreate();
 }
