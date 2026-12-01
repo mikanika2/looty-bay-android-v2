@@ -1,5 +1,9 @@
 #include "LootyPlayerCharacter.h"
 #include "Camera/CameraComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "UObject/ConstructorHelpers.h"
+#include "Materials/MaterialInterface.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
@@ -32,6 +36,44 @@ ALootyPlayerCharacter::ALootyPlayerCharacter()
     FollowCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName);
     FollowCamera->bUsePawnControlRotation = false;
     FollowCamera->FieldOfView = 90.0f;
+
+    // Temporary low-poly body assembled from engine primitives until licensed character meshes are imported.
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereMesh(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+    static UMaterialInterface* BodyBaseMaterial = LoadObject<UMaterialInterface>(
+        nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+
+    auto AddBodyPart = [this, &CubeMesh, &SphereMesh](const FName& Name, bool bSphere,
+        const FVector& Location, const FVector& Scale, const FLinearColor& Color)
+    {
+        UStaticMeshComponent* Part = CreateDefaultSubobject<UStaticMeshComponent>(Name);
+        Part->SetupAttachment(RootComponent);
+        if (bSphere && SphereMesh.Succeeded()) Part->SetStaticMesh(SphereMesh.Object);
+        else if (CubeMesh.Succeeded()) Part->SetStaticMesh(CubeMesh.Object);
+        Part->SetRelativeLocation(Location);
+        Part->SetRelativeScale3D(Scale);
+        Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        if (BodyBaseMaterial)
+        {
+            UMaterialInstanceDynamic* Mat = UMaterialInstanceDynamic::Create(BodyBaseMaterial, this);
+            if (Mat)
+            {
+                Mat->SetVectorParameterValue(TEXT("Color"), Color);
+                Part->SetMaterial(0, Mat);
+            }
+        }
+        BlockoutBodyParts.Add(Part);
+    };
+
+    const FLinearColor Jacket(0.055f, 0.18f, 0.28f, 1.0f);
+    const FLinearColor Pants(0.035f, 0.045f, 0.06f, 1.0f);
+    const FLinearColor Skin(0.72f, 0.48f, 0.32f, 1.0f);
+    AddBodyPart(TEXT("Body_Torso"), false, FVector(0, 0, 0), FVector(0.48f, 0.32f, 0.72f), Jacket);
+    AddBodyPart(TEXT("Body_Head"), true, FVector(0, 0, 66), FVector(0.38f, 0.38f, 0.42f), Skin);
+    AddBodyPart(TEXT("Body_LeftArm"), false, FVector(0, -37, 2), FVector(0.19f, 0.19f, 0.62f), Jacket);
+    AddBodyPart(TEXT("Body_RightArm"), false, FVector(0, 37, 2), FVector(0.19f, 0.19f, 0.62f), Jacket);
+    AddBodyPart(TEXT("Body_LeftLeg"), false, FVector(0, -17, -55), FVector(0.22f, 0.22f, 0.72f), Pants);
+    AddBodyPart(TEXT("Body_RightLeg"), false, FVector(0, 17, -55), FVector(0.22f, 0.22f, 0.72f), Pants);
 
     FWeaponRuntimeSlot Pistol;
     Pistol.DisplayName = FText::FromString(TEXT("ПИСТОЛЕТ"));
