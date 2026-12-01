@@ -63,6 +63,24 @@ private:
     UFUNCTION()
     void SetHighQuality();
 
+    UFUNCTION()
+    void JumpPressed();
+
+    UFUNCTION()
+    void JumpReleased();
+
+    UFUNCTION()
+    void SprintPressed();
+
+    UFUNCTION()
+    void SprintReleased();
+
+    UFUNCTION()
+    void CrouchPressed();
+
+    UFUNCTION()
+    void CrouchReleased();
+
     void BuildInterface();
     void SaveAndApply();
 };
