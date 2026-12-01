@@ -1,6 +1,5 @@
 #include "LootyDamageNumber.h"
 #include "Components/TextRenderComponent.h"
-#include "TimerManager.h"
 
 ALootyDamageNumber::ALootyDamageNumber()
 {
@@ -21,8 +20,7 @@ void ALootyDamageNumber::SetDamageValue(float Damage)
 void ALootyDamageNumber::BeginPlay()
 {
     Super::BeginPlay();
-    FTimerHandle LifeTimer;
-    GetWorldTimerManager().SetTimer(LifeTimer, this, &AActor::K2_DestroyActor, 0.9f, false);
+    SetLifeSpan(0.9f);
 }
 void ALootyDamageNumber::Tick(float DeltaSeconds)
 {
