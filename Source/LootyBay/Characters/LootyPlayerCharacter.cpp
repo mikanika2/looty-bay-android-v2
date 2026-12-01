@@ -1,4 +1,5 @@
 #include "LootyPlayerCharacter.h"
+#include "LootyDamageNumber.h"
 #include "Camera/CameraComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "UObject/ConstructorHelpers.h"
@@ -181,6 +182,15 @@ void ALootyPlayerCharacter::FireOnce()
         {
             UGameplayStatics::ApplyPointDamage(Hit.GetActor(), Weapon.Damage,
                 (End - Start).GetSafeNormal(), Hit, Controller, this, UDamageType::StaticClass());
+            if (PlayerSettings && PlayerSettings->bShowDamageNumbers)
+            {
+                const FVector TextLocation = Hit.ImpactPoint + FVector(0.0f, 0.0f, 28.0f);
+                if (ALootyDamageNumber* Number = GetWorld()->SpawnActor<ALootyDamageNumber>(
+                    ALootyDamageNumber::StaticClass(), TextLocation, FRotator(0.0f, 0.0f, 0.0f)))
+                {
+                    Number->SetDamageValue(Weapon.Damage);
+                }
+            }
         }
     }
     UpdateHUDWeaponStatus();
