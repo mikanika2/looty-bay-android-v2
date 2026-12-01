@@ -16,6 +16,12 @@ class LOOTYBAY_API ALootyPlayerCharacter : public ACharacter
 public:
     ALootyPlayerCharacter();
 
+    UFUNCTION(BlueprintCallable, Category="Movement")
+    void StartSprint();
+
+    UFUNCTION(BlueprintCallable, Category="Movement")
+    void StopSprint();
+
 protected:
     virtual void BeginPlay() override;
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
@@ -24,8 +30,6 @@ protected:
     void MoveRight(float Value);
     void Turn(float Value);
     void LookUp(float Value);
-    void StartSprint();
-    void StopSprint();
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Camera")
     TObjectPtr<USpringArmComponent> CameraBoom;
