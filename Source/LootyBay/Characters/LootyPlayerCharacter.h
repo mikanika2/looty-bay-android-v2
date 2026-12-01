@@ -5,7 +5,8 @@
 #include "LootyPlayerCharacter.generated.h"
 
 class USpringArmComponent;
-class UCameraComponent;\nclass ULootySettingsSave;
+class UCameraComponent;
+class ULootySettingsSave;
 
 UCLASS()
 class LOOTYBAY_API ALootyPlayerCharacter : public ACharacter
@@ -30,7 +31,10 @@ protected:
     TObjectPtr<USpringArmComponent> CameraBoom;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Camera")
-    TObjectPtr<UCameraComponent> FollowCamera;\n\n    UPROPERTY()\n    TObjectPtr<ULootySettingsSave> PlayerSettings;
+    TObjectPtr<UCameraComponent> FollowCamera;
+
+    UPROPERTY()
+    TObjectPtr<ULootySettingsSave> PlayerSettings;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Movement")
     float WalkSpeed = 420.0f;
