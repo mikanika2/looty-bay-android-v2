@@ -15,6 +15,24 @@ public:
     UFUNCTION(BlueprintCallable, Category="UI")
     void SetMenuOpen(bool bOpen);
 
+    UFUNCTION(BlueprintCallable, Category="Mobile Controls")
+    void MobileJumpPressed();
+
+    UFUNCTION(BlueprintCallable, Category="Mobile Controls")
+    void MobileJumpReleased();
+
+    UFUNCTION(BlueprintCallable, Category="Mobile Controls")
+    void MobileSprintPressed();
+
+    UFUNCTION(BlueprintCallable, Category="Mobile Controls")
+    void MobileSprintReleased();
+
+    UFUNCTION(BlueprintCallable, Category="Mobile Controls")
+    void MobileCrouchPressed();
+
+    UFUNCTION(BlueprintCallable, Category="Mobile Controls")
+    void MobileCrouchReleased();
+
 protected:
     virtual void BeginPlay() override;
 
