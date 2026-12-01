@@ -6,9 +6,9 @@ public class LootyBayEditorTarget : TargetRules
     public LootyBayEditorTarget(TargetInfo Target) : base(Target)
     {
         Type = TargetType.Editor;
-        BuildEnvironment = TargetBuildEnvironment.Unique;
+        bOverrideBuildEnvironment = true;
         DefaultBuildSettings = BuildSettingsVersion.V5;
-        IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_5;
+        IncludeOrderVersion = EngineIncludeOrderVersion.Latest;
         ExtraModuleNames.Add("LootyBay");
     }
 }
