@@ -11,7 +11,7 @@
 #include "Components/Slider.h"
 #include "Components/TextBlock.h"
 #include "Components/Border.h"
-#include "Blueprint/WidgetTree.h"
+#include "Blueprint/WidgetTree.h"\n#include "Fonts/SlateFontInfo.h"
 
 namespace
 {
