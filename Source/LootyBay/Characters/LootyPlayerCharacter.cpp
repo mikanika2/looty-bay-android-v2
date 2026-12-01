@@ -44,7 +44,7 @@ ALootyPlayerCharacter::ALootyPlayerCharacter()
     static UMaterialInterface* BodyBaseMaterial = LoadObject<UMaterialInterface>(
         nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
 
-    auto AddBodyPart = [this, &CubeMesh, &SphereMesh](const FName& Name, bool bSphere,
+    auto AddBodyPart = [this](const FName& Name, bool bSphere,
         const FVector& Location, const FVector& Scale, const FLinearColor& Color)
     {
         UStaticMeshComponent* Part = CreateDefaultSubobject<UStaticMeshComponent>(Name);
@@ -117,14 +117,14 @@ void ALootyPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInp
     PlayerInputComponent->BindAction("Sprint", IE_Released, this, &ALootyPlayerCharacter::StopSprint);
     PlayerInputComponent->BindAction("Jump", IE_Pressed, this, &ACharacter::Jump);
     PlayerInputComponent->BindAction("Jump", IE_Released, this, &ACharacter::StopJumping);
-    PlayerInputComponent->BindAction("Crouch", IE_Pressed, this, &ACharacter::Crouch);
-    PlayerInputComponent->BindAction("Crouch", IE_Released, this, &ACharacter::UnCrouch);
+    PlayerInputComponent->BindAction("Crouch", IE_Pressed, this, &ALootyPlayerCharacter::StartCrouch);
+    PlayerInputComponent->BindAction("Crouch", IE_Released, this, &ALootyPlayerCharacter::StopCrouch);
     PlayerInputComponent->BindAction("Fire", IE_Pressed, this, &ALootyPlayerCharacter::StartFire);
     PlayerInputComponent->BindAction("Fire", IE_Released, this, &ALootyPlayerCharacter::StopFire);
     PlayerInputComponent->BindAction("Reload", IE_Pressed, this, &ALootyPlayerCharacter::ReloadWeapon);
     PlayerInputComponent->BindAction("NextWeapon", IE_Pressed, this, &ALootyPlayerCharacter::SwitchWeapon);
-    PlayerInputComponent->BindAction("Aim", IE_Pressed, this, &ALootyPlayerCharacter::SetAiming, true);
-    PlayerInputComponent->BindAction("Aim", IE_Released, this, &ALootyPlayerCharacter::SetAiming, false);
+    PlayerInputComponent->BindAction("Aim", IE_Pressed, this, &ALootyPlayerCharacter::StartAiming);
+    PlayerInputComponent->BindAction("Aim", IE_Released, this, &ALootyPlayerCharacter::StopAiming);
 }
 
 void ALootyPlayerCharacter::MoveForward(float Value)
@@ -225,6 +225,11 @@ void ALootyPlayerCharacter::SwitchWeapon()
     CurrentWeaponIndex = (CurrentWeaponIndex + 1) % WeaponSlots.Num();
     UpdateHUDWeaponStatus();
 }
+void ALootyPlayerCharacter::StartCrouch() { Crouch(); }
+void ALootyPlayerCharacter::StopCrouch() { UnCrouch(); }
+void ALootyPlayerCharacter::StartAiming() { SetAiming(true); }
+void ALootyPlayerCharacter::StopAiming() { SetAiming(false); }
+
 void ALootyPlayerCharacter::SetAiming(bool bNewAiming)
 {
     bIsAiming = bNewAiming;
