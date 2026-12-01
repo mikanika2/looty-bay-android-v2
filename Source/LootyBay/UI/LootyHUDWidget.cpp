@@ -1,7 +1,6 @@
 #include "LootyHUDWidget.h"
 #include "LootySettingsSave.h"
 #include "Game/LootyPlayerController.h"
-#include "Game/LootyPlayerController.h"
 #include "Components/Overlay.h"
 #include "Components/OverlaySlot.h"
 #include "Components/HorizontalBox.h"
@@ -77,7 +76,29 @@ void ULootyHUDWidget::BuildInterface()
         TopSlot->SetPadding(FMargin(18.0f));
     }
 
-    // Touch actions sit at the bottom-right, away from the movement joystick.\n    UBorder* TouchPanel = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass());\n    TouchPanel->SetPadding(FMargin(10.0f));\n    TouchPanel->SetBrushColor(FLinearColor(0.025f, 0.035f, 0.05f, 0.72f));\n    UVerticalBox* TouchButtons = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());\n    TouchPanel->SetContent(TouchButtons);\n    UButton* JumpButton = MakeButton(WidgetTree, TouchButtons, TEXT("ПРЫЖОК"));\n    UButton* SprintButton = MakeButton(WidgetTree, TouchButtons, TEXT("БЕГ"));\n    UButton* CrouchButton = MakeButton(WidgetTree, TouchButtons, TEXT("ПРИСЕСТЬ"));\n    JumpButton->OnPressed.AddDynamic(this, &ULootyHUDWidget::JumpPressed);\n    JumpButton->OnReleased.AddDynamic(this, &ULootyHUDWidget::JumpReleased);\n    SprintButton->OnPressed.AddDynamic(this, &ULootyHUDWidget::SprintPressed);\n    SprintButton->OnReleased.AddDynamic(this, &ULootyHUDWidget::SprintReleased);\n    CrouchButton->OnPressed.AddDynamic(this, &ULootyHUDWidget::CrouchPressed);\n    CrouchButton->OnReleased.AddDynamic(this, &ULootyHUDWidget::CrouchReleased);\n    if (UOverlaySlot* TouchSlot = Cast<UOverlaySlot>(RootOverlay->AddChild(TouchPanel)))\n    {\n        TouchSlot->SetHorizontalAlignment(HAlign_Right);\n        TouchSlot->SetVerticalAlignment(VAlign_Bottom);\n        TouchSlot->SetPadding(FMargin(18.0f));\n    }\n\n    // Centered settings card; it no longer stretches over the entire screen.
+    // Touch actions sit at the bottom-right, away from the movement joystick.
+    UBorder* TouchPanel = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass());
+    TouchPanel->SetPadding(FMargin(10.0f));
+    TouchPanel->SetBrushColor(FLinearColor(0.025f, 0.035f, 0.05f, 0.72f));
+    UVerticalBox* TouchButtons = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
+    TouchPanel->SetContent(TouchButtons);
+    UButton* JumpButton = MakeButton(WidgetTree, TouchButtons, TEXT("ПРЫЖОК"));
+    UButton* SprintButton = MakeButton(WidgetTree, TouchButtons, TEXT("БЕГ"));
+    UButton* CrouchButton = MakeButton(WidgetTree, TouchButtons, TEXT("ПРИСЕСТЬ"));
+    JumpButton->OnPressed.AddDynamic(this, &ULootyHUDWidget::JumpPressed);
+    JumpButton->OnReleased.AddDynamic(this, &ULootyHUDWidget::JumpReleased);
+    SprintButton->OnPressed.AddDynamic(this, &ULootyHUDWidget::SprintPressed);
+    SprintButton->OnReleased.AddDynamic(this, &ULootyHUDWidget::SprintReleased);
+    CrouchButton->OnPressed.AddDynamic(this, &ULootyHUDWidget::CrouchPressed);
+    CrouchButton->OnReleased.AddDynamic(this, &ULootyHUDWidget::CrouchReleased);
+    if (UOverlaySlot* TouchSlot = Cast<UOverlaySlot>(RootOverlay->AddChild(TouchPanel)))
+    {
+        TouchSlot->SetHorizontalAlignment(HAlign_Right);
+        TouchSlot->SetVerticalAlignment(VAlign_Bottom);
+        TouchSlot->SetPadding(FMargin(18.0f));
+    }
+
+    // Centered settings card; it no longer stretches over the entire screen.
     SettingsPanel = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass());
     SettingsPanel->SetPadding(FMargin(22.0f));
     SettingsPanel->SetBrushColor(FLinearColor(0.035f, 0.045f, 0.065f, 0.97f));
