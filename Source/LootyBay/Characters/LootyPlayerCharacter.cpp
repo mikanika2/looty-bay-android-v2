@@ -4,7 +4,8 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
 #include "Components/InputComponent.h"
-#include "Math/RotationMatrix.h"\n#include "UI/LootySettingsSave.h"
+#include "Math/RotationMatrix.h"
+#include "UI/LootySettingsSave.h"
 
 ALootyPlayerCharacter::ALootyPlayerCharacter()
 {
@@ -33,6 +34,12 @@ void ALootyPlayerCharacter::BeginPlay()
 {
     Super::BeginPlay();
     GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
+
+    PlayerSettings = ULootySettingsSave::LoadOrCreate();
+    if (PlayerSettings)
+    {
+        PlayerSettings->Apply();
+    }
 }
 
 void ALootyPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -66,8 +73,18 @@ void ALootyPlayerCharacter::MoveRight(float Value)
     AddMovementInput(FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y), Value);
 }
 
-void ALootyPlayerCharacter::Turn(float Value) { AddControllerYawInput(Value); }
-void ALootyPlayerCharacter::LookUp(float Value) { AddControllerPitchInput(Value); }
+void ALootyPlayerCharacter::Turn(float Value)
+{
+    const float Sensitivity = PlayerSettings ? PlayerSettings->LookSensitivity : 1.0f;
+    AddControllerYawInput(Value * Sensitivity);
+}
+
+void ALootyPlayerCharacter::LookUp(float Value)
+{
+    const float Sensitivity = PlayerSettings ? PlayerSettings->LookSensitivity : 1.0f;
+    const float InvertMultiplier = (PlayerSettings && PlayerSettings->bInvertLook) ? -1.0f : 1.0f;
+    AddControllerPitchInput(Value * Sensitivity * InvertMultiplier);
+}
 
 void ALootyPlayerCharacter::StartSprint()
 {
