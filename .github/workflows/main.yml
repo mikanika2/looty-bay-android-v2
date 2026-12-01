@@ -117,6 +117,41 @@ jobs:
 
           echo "Project: $PROJECT_DIR"
 
+      - name: Enable Android texture compression
+        run: |
+          python3 - "$PROJECT_DIR/project.godot" <<'PY'
+          from pathlib import Path
+          import sys
+
+          path = Path(sys.argv[1])
+          lines = path.read_text().splitlines()
+          key = "textures/vram_compression/import_etc2_astc"
+          section_start = next(
+              (i for i, line in enumerate(lines) if line.strip() == "[rendering]"),
+              None
+          )
+
+          if section_start is None:
+              lines += ["", "[rendering]", key + "=true"]
+          else:
+              section_end = next(
+                  (i for i in range(section_start + 1, len(lines))
+                   if lines[i].strip().startswith("[")),
+                  len(lines)
+              )
+              found = False
+              for i in range(section_start + 1, section_end):
+                  if lines[i].strip().startswith(key + "="):
+                      lines[i] = key + "=true"
+                      found = True
+                      break
+              if not found:
+                  lines.insert(section_end, key + "=true")
+
+          path.write_text("\n".join(lines) + "\n")
+          print("ETC2/ASTC texture compression enabled")
+          PY
+
       - name: Import game resources
         run: |
           godot --headless \
