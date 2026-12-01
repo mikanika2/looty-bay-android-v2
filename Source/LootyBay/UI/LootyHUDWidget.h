@@ -17,6 +17,9 @@ class LOOTYBAY_API ULootyHUDWidget : public UUserWidget
 {
     GENERATED_BODY()
 
+public:
+    void SetWeaponStatus(const FText& Status);
+
 protected:
     virtual void NativeConstruct() override;
 
@@ -32,6 +35,9 @@ private:
 
     UPROPERTY()
     TObjectPtr<UTextBlock> StatusText;
+
+    UPROPERTY()
+    TObjectPtr<UTextBlock> WeaponStatusText;
 
     UPROPERTY()
     TObjectPtr<USlider> SensitivitySlider;
@@ -80,6 +86,13 @@ private:
 
     UFUNCTION()
     void CrouchReleased();
+
+    UFUNCTION() void FirePressed();
+    UFUNCTION() void FireReleased();
+    UFUNCTION() void AimPressed();
+    UFUNCTION() void AimReleased();
+    UFUNCTION() void ReloadPressed();
+    UFUNCTION() void SwitchWeaponPressed();
 
     void BuildInterface();
     void SaveAndApply();
