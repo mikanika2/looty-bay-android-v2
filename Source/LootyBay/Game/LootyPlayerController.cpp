@@ -74,3 +74,11 @@ void ALootyPlayerController::MobileCrouchReleased()
 {
     if (ACharacter* Character = Cast<ACharacter>(GetPawn())) Character->UnCrouch();
 }
+
+void ALootyPlayerController::RefreshPlayerSettings()
+{
+    if (ALootyPlayerCharacter* Character = Cast<ALootyPlayerCharacter>(GetPawn()))
+    {
+        Character->ReloadSettings();
+    }
+}
