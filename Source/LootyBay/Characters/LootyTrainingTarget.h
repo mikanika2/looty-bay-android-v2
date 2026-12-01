@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Engine/DamageEvents.h"
 #include "LootyTrainingTarget.generated.h"
 
 class UStaticMeshComponent;
