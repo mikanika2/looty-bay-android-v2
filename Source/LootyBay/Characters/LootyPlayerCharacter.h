@@ -6,6 +6,7 @@
 class USpringArmComponent;
 class UCameraComponent;
 class ULootySettingsSave;
+class UStaticMeshComponent;
 
 USTRUCT(BlueprintType)
 struct FWeaponRuntimeSlot
@@ -46,6 +47,7 @@ protected:
     void FinishReload();
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Camera") TObjectPtr<USpringArmComponent> CameraBoom;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Camera") TObjectPtr<UCameraComponent> FollowCamera;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Visual") TArray<TObjectPtr<UStaticMeshComponent>> BlockoutBodyParts;
     UPROPERTY() TObjectPtr<ULootySettingsSave> PlayerSettings;
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Movement") float WalkSpeed = 420.0f;
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Movement") float SprintSpeed = 650.0f;
