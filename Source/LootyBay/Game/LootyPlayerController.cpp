@@ -4,10 +4,7 @@
 #include "Characters/LootyPlayerCharacter.h"
 #include "UI/LootyHUDWidget.h"
 
-ALootyPlayerController::ALootyPlayerController()
-{
-    bShowMouseCursor = false;
-}
+ALootyPlayerController::ALootyPlayerController() { bShowMouseCursor = false; }
 
 void ALootyPlayerController::BeginPlay()
 {
@@ -15,70 +12,42 @@ void ALootyPlayerController::BeginPlay()
     if (IsLocalController())
     {
         HUDWidget = CreateWidget<ULootyHUDWidget>(this, ULootyHUDWidget::StaticClass());
-        if (HUDWidget)
-        {
-            HUDWidget->AddToViewport(10);
-        }
-
+        if (HUDWidget) HUDWidget->AddToViewport(10);
         bEnableTouchEvents = true;
         bEnableTouchOverEvents = true;
         SetInputMode(FInputModeGameOnly());
     }
 }
-
 void ALootyPlayerController::SetMenuOpen(bool bOpen)
 {
     if (!IsLocalController()) return;
-
     SetPause(bOpen);
     bShowMouseCursor = bOpen;
-
     if (bOpen)
     {
-        FInputModeUIOnly InputMode;
-        InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
-        SetInputMode(InputMode);
+        FInputModeUIOnly Mode;
+        Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+        SetInputMode(Mode);
     }
-    else
-    {
-        SetInputMode(FInputModeGameOnly());
-    }
+    else SetInputMode(FInputModeGameOnly());
 }
-
-void ALootyPlayerController::MobileJumpPressed()
-{
-    if (ACharacter* Character = Cast<ACharacter>(GetPawn())) Character->Jump();
-}
-
-void ALootyPlayerController::MobileJumpReleased()
-{
-    if (ACharacter* Character = Cast<ACharacter>(GetPawn())) Character->StopJumping();
-}
-
-void ALootyPlayerController::MobileSprintPressed()
-{
-    if (ALootyPlayerCharacter* Character = Cast<ALootyPlayerCharacter>(GetPawn())) Character->StartSprint();
-}
-
-void ALootyPlayerController::MobileSprintReleased()
-{
-    if (ALootyPlayerCharacter* Character = Cast<ALootyPlayerCharacter>(GetPawn())) Character->StopSprint();
-}
-
-void ALootyPlayerController::MobileCrouchPressed()
-{
-    if (ACharacter* Character = Cast<ACharacter>(GetPawn())) Character->Crouch();
-}
-
-void ALootyPlayerController::MobileCrouchReleased()
-{
-    if (ACharacter* Character = Cast<ACharacter>(GetPawn())) Character->UnCrouch();
-}
-
+void ALootyPlayerController::MobileJumpPressed() { if (ACharacter* C = Cast<ACharacter>(GetPawn())) C->Jump(); }
+void ALootyPlayerController::MobileJumpReleased() { if (ACharacter* C = Cast<ACharacter>(GetPawn())) C->StopJumping(); }
+void ALootyPlayerController::MobileSprintPressed() { if (ALootyPlayerCharacter* C = Cast<ALootyPlayerCharacter>(GetPawn())) C->StartSprint(); }
+void ALootyPlayerController::MobileSprintReleased() { if (ALootyPlayerCharacter* C = Cast<ALootyPlayerCharacter>(GetPawn())) C->StopSprint(); }
+void ALootyPlayerController::MobileCrouchPressed() { if (ACharacter* C = Cast<ACharacter>(GetPawn())) C->Crouch(); }
+void ALootyPlayerController::MobileCrouchReleased() { if (ACharacter* C = Cast<ACharacter>(GetPawn())) C->UnCrouch(); }
+void ALootyPlayerController::MobileFirePressed() { if (ALootyPlayerCharacter* C = Cast<ALootyPlayerCharacter>(GetPawn())) C->StartFire(); }
+void ALootyPlayerController::MobileFireReleased() { if (ALootyPlayerCharacter* C = Cast<ALootyPlayerCharacter>(GetPawn())) C->StopFire(); }
+void ALootyPlayerController::MobileReload() { if (ALootyPlayerCharacter* C = Cast<ALootyPlayerCharacter>(GetPawn())) C->ReloadWeapon(); }
+void ALootyPlayerController::MobileSwitchWeapon() { if (ALootyPlayerCharacter* C = Cast<ALootyPlayerCharacter>(GetPawn())) C->SwitchWeapon(); }
+void ALootyPlayerController::MobileAimPressed() { if (ALootyPlayerCharacter* C = Cast<ALootyPlayerCharacter>(GetPawn())) C->SetAiming(true); }
+void ALootyPlayerController::MobileAimReleased() { if (ALootyPlayerCharacter* C = Cast<ALootyPlayerCharacter>(GetPawn())) C->SetAiming(false); }
 void ALootyPlayerController::RefreshPlayerSettings()
 {
-    if (ALootyPlayerCharacter* Character = Cast<ALootyPlayerCharacter>(GetPawn()))
-    {
-        Character->ReloadSettings();
-    }
+    if (ALootyPlayerCharacter* C = Cast<ALootyPlayerCharacter>(GetPawn())) C->ReloadSettings();
+}
+void ALootyPlayerController::UpdateWeaponStatus(const FText& Status)
+{
+    if (ULootyHUDWidget* HUD = Cast<ULootyHUDWidget>(HUDWidget)) HUD->SetWeaponStatus(Status);
 }
