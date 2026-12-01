@@ -1,0 +1,69 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Blueprint/UserWidget.h"
+#include "LootyHUDWidget.generated.h"
+
+class UButton;
+class UCheckBox;
+class UHorizontalBox;
+class UOverlay;
+class USlider;
+class UTextBlock;
+class UVerticalBox;
+class ULootySettingsSave;
+
+UCLASS()
+class LOOTYBAY_API ULootyHUDWidget : public UUserWidget
+{
+    GENERATED_BODY()
+
+protected:
+    virtual void NativeConstruct() override;
+
+private:
+    UPROPERTY()
+    TObjectPtr<ULootySettingsSave> Settings;
+
+    UPROPERTY()
+    TObjectPtr<UOverlay> RootOverlay;
+
+    UPROPERTY()
+    TObjectPtr<UVerticalBox> SettingsPanel;
+
+    UPROPERTY()
+    TObjectPtr<UTextBlock> StatusText;
+
+    UPROPERTY()
+    TObjectPtr<USlider> SensitivitySlider;
+
+    UPROPERTY()
+    TObjectPtr<UCheckBox> InvertLookCheck;
+
+    UPROPERTY()
+    TObjectPtr<UCheckBox> DamageNumbersCheck;
+
+    UFUNCTION()
+    void ToggleSettings();
+
+    UFUNCTION()
+    void OnSensitivityChanged(float Value);
+
+    UFUNCTION()
+    void OnInvertLookChanged(bool bChecked);
+
+    UFUNCTION()
+    void OnDamageNumbersChanged(bool bChecked);
+
+    UFUNCTION()
+    void SetLowQuality();
+
+    UFUNCTION()
+    void SetMediumQuality();
+
+    UFUNCTION()
+    void SetHighQuality();
+
+    void BuildInterface();
+    void SaveAndApply();
+};
