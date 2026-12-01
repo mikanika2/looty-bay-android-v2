@@ -11,4 +11,7 @@ class LOOTYBAY_API ALootyBayGameMode : public AGameModeBase
 
 public:
     ALootyBayGameMode();
+
+protected:
+    virtual void BeginPlay() override;
 };
