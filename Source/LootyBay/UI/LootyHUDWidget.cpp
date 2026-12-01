@@ -66,6 +66,8 @@ void ULootyHUDWidget::BuildInterface()
     TopContent->AddChild(MakeLabel(WidgetTree, TEXT("LOOTY BAY  |  STREET OPERATIONS"), 20));
     StatusText = MakeLabel(WidgetTree, TEXT("ЗДОРОВЬЕ  100     БРОНЯ  0     РОЗЫСК  ☆☆☆☆☆"), 15);
     TopContent->AddChild(StatusText);
+    WeaponStatusText = MakeLabel(WidgetTree, TEXT("ПИСТОЛЕТ   12 / 60"), 16);
+    TopContent->AddChild(WeaponStatusText);
     UButton* SettingsButton = MakeButton(WidgetTree, TopContent, TEXT("НАСТРОЙКИ"));
     SettingsButton->OnClicked.AddDynamic(this, &ULootyHUDWidget::ToggleSettings);
 
@@ -82,9 +84,19 @@ void ULootyHUDWidget::BuildInterface()
     TouchPanel->SetBrushColor(FLinearColor(0.025f, 0.035f, 0.05f, 0.72f));
     UVerticalBox* TouchButtons = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
     TouchPanel->SetContent(TouchButtons);
+    UButton* FireButton = MakeButton(WidgetTree, TouchButtons, TEXT("ОГОНЬ"));
+    UButton* AimButton = MakeButton(WidgetTree, TouchButtons, TEXT("ПРИЦЕЛ"));
+    UButton* ReloadButton = MakeButton(WidgetTree, TouchButtons, TEXT("ПЕРЕЗАРЯДКА"));
+    UButton* SwitchButton = MakeButton(WidgetTree, TouchButtons, TEXT("СМЕНИТЬ"));
     UButton* JumpButton = MakeButton(WidgetTree, TouchButtons, TEXT("ПРЫЖОК"));
     UButton* SprintButton = MakeButton(WidgetTree, TouchButtons, TEXT("БЕГ"));
     UButton* CrouchButton = MakeButton(WidgetTree, TouchButtons, TEXT("ПРИСЕСТЬ"));
+    FireButton->OnPressed.AddDynamic(this, &ULootyHUDWidget::FirePressed);
+    FireButton->OnReleased.AddDynamic(this, &ULootyHUDWidget::FireReleased);
+    AimButton->OnPressed.AddDynamic(this, &ULootyHUDWidget::AimPressed);
+    AimButton->OnReleased.AddDynamic(this, &ULootyHUDWidget::AimReleased);
+    ReloadButton->OnClicked.AddDynamic(this, &ULootyHUDWidget::ReloadPressed);
+    SwitchButton->OnClicked.AddDynamic(this, &ULootyHUDWidget::SwitchWeaponPressed);
     JumpButton->OnPressed.AddDynamic(this, &ULootyHUDWidget::JumpPressed);
     JumpButton->OnReleased.AddDynamic(this, &ULootyHUDWidget::JumpReleased);
     SprintButton->OnPressed.AddDynamic(this, &ULootyHUDWidget::SprintPressed);
@@ -145,6 +157,11 @@ void ULootyHUDWidget::BuildInterface()
         SettingsSlot->SetPadding(FMargin(20.0f));
     }
     SettingsPanel->SetVisibility(ESlateVisibility::Collapsed);
+}
+
+void ULootyHUDWidget::SetWeaponStatus(const FText& Status)
+{
+    if (WeaponStatusText) WeaponStatusText->SetText(Status);
 }
 
 void ULootyHUDWidget::ToggleSettings()
@@ -223,4 +240,29 @@ void ULootyHUDWidget::CrouchPressed()
 void ULootyHUDWidget::CrouchReleased()
 {
     if (ALootyPlayerController* PC = Cast<ALootyPlayerController>(GetOwningPlayer())) PC->MobileCrouchReleased();
+}
+
+void ULootyHUDWidget::FirePressed()
+{
+    if (ALootyPlayerController* PC = Cast<ALootyPlayerController>(GetOwningPlayer())) PC->MobileFirePressed();
+}
+void ULootyHUDWidget::FireReleased()
+{
+    if (ALootyPlayerController* PC = Cast<ALootyPlayerController>(GetOwningPlayer())) PC->MobileFireReleased();
+}
+void ULootyHUDWidget::AimPressed()
+{
+    if (ALootyPlayerController* PC = Cast<ALootyPlayerController>(GetOwningPlayer())) PC->MobileAimPressed();
+}
+void ULootyHUDWidget::AimReleased()
+{
+    if (ALootyPlayerController* PC = Cast<ALootyPlayerController>(GetOwningPlayer())) PC->MobileAimReleased();
+}
+void ULootyHUDWidget::ReloadPressed()
+{
+    if (ALootyPlayerController* PC = Cast<ALootyPlayerController>(GetOwningPlayer())) PC->MobileReload();
+}
+void ULootyHUDWidget::SwitchWeaponPressed()
+{
+    if (ALootyPlayerController* PC = Cast<ALootyPlayerController>(GetOwningPlayer())) PC->MobileSwitchWeapon();
 }
