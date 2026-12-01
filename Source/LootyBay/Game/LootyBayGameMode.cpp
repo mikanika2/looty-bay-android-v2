@@ -1,5 +1,6 @@
 #include "LootyBayGameMode.h"
 #include "Characters/LootyPlayerCharacter.h"
+#include "Characters/LootyTrainingTarget.h"
 #include "LootyPlayerController.h"
 #include "Engine/World.h"
 #include "Engine/StaticMeshActor.h"
@@ -81,6 +82,19 @@ void ALootyBayGameMode::BeginPlay()
     SpawnBlockoutMesh(World, Cube, FVector(-420, -180, -46), FVector(1.8f, 0.8f, 1.0f), Cover, TEXT("Cover_Crate_01"));
     SpawnBlockoutMesh(World, Cube, FVector(430, 250, -46), FVector(1.6f, 1.0f, 1.0f), Cover, TEXT("Cover_Crate_02"));
     SpawnBlockoutMesh(World, Cube, FVector(150, -620, -46), FVector(1.2f, 1.2f, 1.0f), Cover, TEXT("Cover_Crate_03"));
+
+
+    // Shooting-range targets with health; hitscan weapons can destroy them.
+    const FVector TargetLocations[] = {
+        FVector(900.0f, 900.0f, 65.0f),
+        FVector(1350.0f, 900.0f, 65.0f),
+        FVector(1800.0f, 900.0f, 65.0f)
+    };
+    for (const FVector& TargetLocation : TargetLocations)
+    {
+        World->SpawnActor<ALootyTrainingTarget>(
+            ALootyTrainingTarget::StaticClass(), TargetLocation, FRotator::ZeroRotator);
+    }
 
     // Basic sun light so the greybox is visible in a new empty project.
     ADirectionalLight* Sun = World->SpawnActor<ADirectionalLight>(
