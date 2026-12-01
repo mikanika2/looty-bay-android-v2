@@ -7,12 +7,16 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
+    name: Build Android APK
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download repository
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Setup Java
@@ -24,9 +28,16 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Android components
+      - name: Install Android dependencies
         run: |
-          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;23.2.8568313"
+          yes | sdkmanager --licenses
+          sdkmanager \
+            "platform-tools" \
+            "platforms;android-34" \
+            "build-tools;34.0.0" \
+            "cmdline-tools;latest" \
+            "cmake;3.10.2.4988404" \
+            "ndk;23.2.8568313"
 
       - name: Download Godot 4.3
         run: |
@@ -44,18 +55,12 @@ jobs:
 
       - name: Extract game project
         run: |
-          ZIP=$(find . -maxdepth 1 -name '*.zip' -print -quit)
-          if [ -z "$ZIP" ]; then
-            echo "Game ZIP not found!"
-            exit 1
-          fi
+          ZIP="./Looty_Bay_0.6.0_graphics_assets.zip"
+          test -f "$ZIP" || { echo "Game ZIP not found"; exit 1; }
           mkdir -p extracted
           unzip -q "$ZIP" -d extracted
           PROJECT=$(find extracted -name project.godot -print -quit)
-          if [ -z "$PROJECT" ]; then
-            echo "project.godot not found in ZIP!"
-            exit 1
-          fi
+          test -n "$PROJECT" || { echo "project.godot not found"; exit 1; }
           echo "PROJECT_DIR=$(dirname "$PROJECT")" >> "$GITHUB_ENV"
 
       - name: Import game resources
@@ -64,11 +69,9 @@ jobs:
 
       - name: Build Android APK
         run: |
-          PRESET=$(awk '/^\[preset\./ {p=1; next} p && /^name=/ {sub(/^name="/,""); sub(/"$/,""); print; exit}' "$PROJECT_DIR/export_presets.cfg")
-          if [ -z "$PRESET" ]; then
-            echo "Android export preset not found!"
-            exit 1
-          fi
+          test -f "$PROJECT_DIR/export_presets.cfg" || exit 1
+          PRESET=$(grep -A 15 '^\[preset\.' "$PROJECT_DIR/export_presets.cfg" | grep -m 1 '^name=' | cut -d '"' -f 2)
+          test -n "$PRESET" || { echo "Export preset not found"; exit 1; }
           mkdir -p build
           godot --headless --path "$PROJECT_DIR" --export-release "$PRESET" build/Looty-Bay-Android.apk
 
