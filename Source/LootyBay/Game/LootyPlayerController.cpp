@@ -1,7 +1,7 @@
 #include "LootyPlayerController.h"
 #include "Blueprint/UserWidget.h"
-#include "Blueprint/WidgetBlueprintLibrary.h"
-#include "Kismet/GameplayStatics.h"
+#include "GameFramework/Character.h"
+#include "Characters/LootyPlayerCharacter.h"
 #include "UI/LootyHUDWidget.h"
 
 ALootyPlayerController::ALootyPlayerController()
@@ -43,4 +43,34 @@ void ALootyPlayerController::SetMenuOpen(bool bOpen)
     {
         SetInputMode(FInputModeGameOnly());
     }
+}
+
+void ALootyPlayerController::MobileJumpPressed()
+{
+    if (ACharacter* Character = Cast<ACharacter>(GetPawn())) Character->Jump();
+}
+
+void ALootyPlayerController::MobileJumpReleased()
+{
+    if (ACharacter* Character = Cast<ACharacter>(GetPawn())) Character->StopJumping();
+}
+
+void ALootyPlayerController::MobileSprintPressed()
+{
+    if (ALootyPlayerCharacter* Character = Cast<ALootyPlayerCharacter>(GetPawn())) Character->StartSprint();
+}
+
+void ALootyPlayerController::MobileSprintReleased()
+{
+    if (ALootyPlayerCharacter* Character = Cast<ALootyPlayerCharacter>(GetPawn())) Character->StopSprint();
+}
+
+void ALootyPlayerController::MobileCrouchPressed()
+{
+    if (ACharacter* Character = Cast<ACharacter>(GetPawn())) Character->Crouch();
+}
+
+void ALootyPlayerController::MobileCrouchReleased()
+{
+    if (ACharacter* Character = Cast<ACharacter>(GetPawn())) Character->UnCrouch();
 }
