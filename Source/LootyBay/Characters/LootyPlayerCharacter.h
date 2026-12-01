@@ -22,6 +22,9 @@ public:
     UFUNCTION(BlueprintCallable, Category="Movement")
     void StopSprint();
 
+    UFUNCTION(BlueprintCallable, Category="Settings")
+    void ReloadSettings();
+
 protected:
     virtual void BeginPlay() override;
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
