@@ -1,5 +1,7 @@
 #include "LootyPlayerController.h"
 #include "Blueprint/UserWidget.h"
+#include "Blueprint/WidgetBlueprintLibrary.h"
+#include "Kismet/GameplayStatics.h"
 #include "UI/LootyHUDWidget.h"
 
 ALootyPlayerController::ALootyPlayerController()
@@ -17,7 +19,28 @@ void ALootyPlayerController::BeginPlay()
         {
             HUDWidget->AddToViewport(10);
         }
+
         bEnableTouchEvents = true;
         bEnableTouchOverEvents = true;
+        SetInputMode(FInputModeGameOnly());
+    }
+}
+
+void ALootyPlayerController::SetMenuOpen(bool bOpen)
+{
+    if (!IsLocalController()) return;
+
+    SetPause(bOpen);
+    bShowMouseCursor = bOpen;
+
+    if (bOpen)
+    {
+        FInputModeUIOnly InputMode;
+        InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+        SetInputMode(InputMode);
+    }
+    else
+    {
+        SetInputMode(FInputModeGameOnly());
     }
 }
